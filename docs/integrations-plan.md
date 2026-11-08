@@ -1,6 +1,7 @@
 # goflag — Plan : un agent, une CI, un rapport lisible, un très gros sitemap
 
-> **Rédigé** 2026-11-03
+> **Rédigé** 2026-11-03 · **Amendé** 2026-11-08 (l'état de chaque étape au §4 ;
+> P-4 mise de côté, et D5 avec elle)
 > **Portée** — ce qui manque à goflag pour servir là où on le lance :
 >
 > - dans l'agent qui modifie le site ;
@@ -21,16 +22,16 @@
 
 ## 0. Ce que ce plan tranche
 
-| #      | Décision                                                                                               | État           |
-| ------ | ------------------------------------------------------------------------------------------------------ | -------------- |
-| **D1** | Le serveur MCP est local (stdio), dans un paquet `@goflag/mcp` qui appelle `runAudit`                  | arrêté (§2.1)  |
-| **D2** | Le rapport HTML est un rendu pur du JSON, sur le patron de `renderPreview` : un fichier, aucun serveur | arrêté (§2.2)  |
-| **D3** | Ni le CLI ni le MCP n'envoient quoi que ce soit : ni télémétrie, ni compte, ni clé                     | arrêté         |
-| **D4** | Quatre vérifications hébergées sur goflag.tech, pas une par règle                                      | arrêté (§2.4)  |
-| **D5** | Elles tournent dans un service à part qui lance le CLI publié et épinglé, ce qui laisse I3 intact      | proposé (§2.4) |
-| **D6** | `--header` envoie un en-tête à l'origine auditée seulement, et sa valeur n'apparaît dans aucune sortie | arrêté (§3)    |
-| **D7** | JUnit d'abord ; SARIF et GitLab Code Quality attendent le manifeste `.goflag/routes.json`              | arrêté (§3)    |
-| **D8** | Les sitemaps se lisent en flux, et l'échelle se mesure avant de se promettre                           | arrêté (§3)    |
+| #      | Décision                                                                                               | État                            |
+| ------ | ------------------------------------------------------------------------------------------------------ | ------------------------------- |
+| **D1** | Le serveur MCP est local (stdio), dans un paquet `@goflag/mcp` qui appelle `runAudit`                  | arrêté (§2.1)                   |
+| **D2** | Le rapport HTML est un rendu pur du JSON, sur le patron de `renderPreview` : un fichier, aucun serveur | arrêté (§2.2)                   |
+| **D3** | Ni le CLI ni le MCP n'envoient quoi que ce soit : ni télémétrie, ni compte, ni clé                     | arrêté                          |
+| **D4** | Quatre vérifications hébergées sur goflag.tech, pas une par règle                                      | arrêté (§2.4)                   |
+| **D5** | Elles tournent dans un service à part qui lance le CLI publié et épinglé, ce qui laisse I3 intact      | proposé, suspendu avec P-4 (§4) |
+| **D6** | `--header` envoie un en-tête à l'origine auditée seulement, et sa valeur n'apparaît dans aucune sortie | arrêté (§3)                     |
+| **D7** | JUnit d'abord ; SARIF et GitLab Code Quality attendent le manifeste `.goflag/routes.json`              | arrêté (§3)                     |
+| **D8** | Les sitemaps se lisent en flux, et l'échelle se mesure avant de se promettre                           | arrêté (§3)                     |
 
 ---
 
@@ -207,23 +208,25 @@ fichier (ROADMAP, Next). D'ici là, ils afficheraient des findings sans emplacem
 
 ## 4. Phasage
 
-| Étape   | Contenu                                   | Dépend de |
-| ------- | ----------------------------------------- | --------- |
-| **P-1** | `@goflag/mcp` et la page `/docs/agents`   | —         |
-| **T-1** | `--header`                                | —         |
-| **P-2** | `--html`                                  | —         |
-| **T-2** | `--junit`                                 | —         |
-| **P-3** | les trois recettes de CI                  | P-2       |
-| **T-3** | les sitemaps en flux                      | —         |
-| **P-4** | `apps/checks` et les quatre vérifications | —         |
-| **T-4** | l'échelle mesurée                         | T-3       |
+| Étape   | Contenu                                   | Dépend de | État                                                                                                           |
+| ------- | ----------------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------- |
+| **P-1** | `@goflag/mcp` et la page `/docs/agents`   | —         | ✅ livrée — `0.1.0` le 2026-11-04, au registre MCP depuis le 2026-11-07                                        |
+| **T-1** | `--header`                                | —         | ✅ livrée — `0.2.18`                                                                                           |
+| **P-2** | `--html`                                  | —         | ✅ livrée — `0.2.18` ; le `seo:mr` d'openfinanceguide joint `goflag-report.html`                               |
+| **T-2** | `--junit`                                 | —         | ✅ livrée — `0.2.19` ; « fait quand » pas encore tenu : le gabarit partagé `seo-goflag` ne passe pas `--junit` |
+| **P-3** | les trois recettes de CI                  | P-2       | ✅ livrée — `0.2.19`, `/docs/ci/recipes` ; « fait quand » pas encore tenu : aucun dépôt d'exemple public       |
+| **T-3** | les sitemaps en flux                      | —         | ✅ livrée — `0.2.19`                                                                                           |
+| **P-4** | `apps/checks` et les quatre vérifications | —         | mise de côté le 2026-11-08 (!294 fermée, branche `feat/hosted-checks-service` gardée)                          |
+| **T-4** | l'échelle mesurée                         | T-3       | ✅ livrée — `docs/coverage-plan.md` §6.1 (!292)                                                                |
 
 Ce qui revient à l'auteur, et à lui seul :
 
-- protéger `mcp-v*`, puis publier à la main le premier `@goflag/mcp` ;
+- protéger `mcp-v*`, puis publier à la main le premier `@goflag/mcp` — fait, `0.1.0`
+  le 2026-11-04 ;
 - créer le dépôt GitHub public de l'Action, si le Marketplace l'exige ;
 - valider le premier déploiement d'`apps/checks`, qui passe par le pipeline et
-  jamais par un `kamal deploy` lancé du poste.
+  jamais par un `kamal deploy` lancé du poste — sans objet tant que P-4 est mise de
+  côté.
 
 ---
 
