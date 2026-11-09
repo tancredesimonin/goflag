@@ -1,32 +1,16 @@
 ---
-updated: 2026-11-04
+updated: 2026-11-08
 ---
 
 # Roadmap — goflag
 
-> State observed on 2026-11-03: latest tags `v0.2.17`, `next-v0.4.1` and `og-v0.3.0`
-> (2026-11-03) — the three versions npm serves. Integration on `develop`, production on `main`.
-> In production: the three packages on npm, and goflag.tech, redeployed from `main` on
-> 2026-11-03.
+> State observed on 2026-11-08: latest tags `v0.2.20` and `mcp-v0.1.2` (2026-11-08),
+> `next-v0.4.1` and `og-v0.3.0` (2026-11-03) — the four versions npm serves. Integration on
+> `develop`, production on `main`; the two carry the same tree.
+> In production: the four packages on npm, `@goflag/mcp` 0.1.2 in the official MCP registry, and
+> goflag.tech, redeployed from `main` on 2026-11-08.
 
 ## Now
-
-### An agent can audit the site it is editing, and a pipeline keeps a report anyone can read
-
-**Why**: goal 1 — an agent editing a site's metadata can only reach the audit through a shell
-and a JSON of several hundred lines, and a pipeline that keeps that JSON shows nothing to whoever
-does not run the CLI (`docs/integrations-plan.md` §1).
-**Done when**: `@goflag/mcp` (P-1) — a local stdio server over `runAudit`, four read-only
-tools — is published and listed in the official MCP registry, and `--html <file>` (P-2) writes
-a self-contained report that openfinanceguide's `seo:mr` job attaches as an artefact. Alongside,
-`--header` (T-1), so a protected preview can be audited without its secret reaching any output.
-**State**: all three on `develop`, none published. `--header` merged on 2026-11-04 (!277):
-every request of the audit, Chromium included, attaches it on the audited origin only, redirect
-hops included. `--html` followed (!278). `@goflag/mcp` follows them, with the CLI exports it needs
-(`diffReports`, `buildRuleCatalog`). What remains is publishing: a CLI release carrying the three,
-then `@goflag/mcp@0.1.0` by hand — the author protects `mcp-v*` first (`docs/publishing.md`) —
-and the `publish:mcp` job and `mcp-v` tag that `scripts/release.mjs` and the `tag` job do not
-know yet.
 
 ### 3.5 — translation holes move into the rule registry
 
@@ -44,16 +28,11 @@ reciprocity is intentionally not a rule there.
 
 ## Next
 
-- `--junit <file>` (T-2), sitemaps read as a stream instead of whole in cheerio (T-3), and
-  structural coverage measured on a public sitemap far past openfinanceguide's 4,451 pages
-  (T-4) — `docs/integrations-plan.md` §3.
-- CI recipes (P-3): a GitHub Action, a GitLab CI template and a Vercel Deployment Checks
-  recipe, each with the debt ratchet and the HTML report (done when: each is documented on
-  goflag.tech and green on a public example repository).
-- Four hosted checks on goflag.tech (P-4): soft 404, staging leak, site-wide hreflang cluster,
-  sitemap index — served by `apps/checks`, which runs the pinned published CLI and imports
-  nothing from `packages/cli` (I3). Done when: the four pages are live and ten concurrent
-  requests do not starve the site.
+- T-2 and P-3 proven where they are used (`docs/integrations-plan.md`): both shipped in
+  0.2.19, and neither "done when" can be met from this repository. T-2 asks for a site merge
+  request whose test widget shows an audit's findings, and the shared `seo-goflag` template in
+  `infrastructure` does not pass `--junit` or declare `reports: junit` yet. P-3 asks for each
+  recipe green on a public example repository, and none exists yet, on GitHub or on GitLab.
 - The `.goflag/routes.json` manifest emitted by the library at build time, then consumed by
   the CLI (done when: removing every `hreflang` from the render of a site with a manifest
   produces an **error**, not silence) — `docs/coverage-plan.md` V-4.
@@ -66,7 +45,13 @@ reciprocity is intentionally not a rule there.
 
 - SARIF and GitLab Code Quality output, once `.goflag/routes.json` maps a finding to a source
   file: both formats place a problem in a file, and a finding is placed on a URL.
-- A remote MCP over `apps/checks`, for public URLs only — the local server comes first because
+- Four hosted checks on goflag.tech (P-4): soft 404, staging leak, site-wide hreflang cluster,
+  sitemap index. Parked on 2026-11-08 (!294 closed): it is the one step of the plan that adds a
+  production service to run. `feat/hosted-checks-service` keeps `apps/checks` as it stood —
+  the pinned published CLI run as a subprocess, nothing imported from `packages/cli` (I3) — and
+  it still needs the four pages, a Kamal config and deploy job, a subdomain or a path, and
+  egress to private ranges closed on the host.
+- A remote MCP over that service, for public URLs only — the local server shipped first because
   it sees `localhost` and a preview behind a VPN.
 - An "audit these URLs, do not crawl" mode — only if real usage shows that the manual
   `pnpm seo` is never run.
@@ -80,9 +65,51 @@ reciprocity is intentionally not a rule there.
 ## Shipped
 
 Full detail in [packages/cli/CHANGELOG.md](packages/cli/CHANGELOG.md),
+[packages/mcp/CHANGELOG.md](packages/mcp/CHANGELOG.md),
 [packages/next/CHANGELOG.md](packages/next/CHANGELOG.md) and
 [packages/og/CHANGELOG.md](packages/og/CHANGELOG.md).
 
+- **0.2.20 and mcp-v0.1.2: the MCP server audits a protected preview** (!299, release !300,
+  tag 2026-11-08) — the header comes from the server's environment, never from a tool argument,
+  where a token would sit in the agent's transcript: `GOFLAG_HEADERS`, one `Name: value` per
+  line, and `GOFLAG_HEADERS_ORIGIN`, the origins they are for. They go to those origins only,
+  whatever URL the agent audits; no value reaches a result, and a configuration the server
+  cannot honour stops it from starting. The CLI exports `parseHeaderArg`, so both read a header
+  by the same rules. The first registry entry published with no hand step: `mcp-registry.yml`
+  ran on the GitHub mirror when `mcp-v0.1.2` reached it (!297, !298).
+- **Structural coverage measured past 4,451 pages** (!292, 2026-11-08) — T-4, in
+  `docs/coverage-plan.md` §6.1: the public sitemap of a documentation site, 67,491 URLs in 10
+  languages, read whole in 3.1 to 3.6 s with 60 to 68 MB of heap at the peak, 126 families,
+  and the same 13,866 URLs selected on both passes. No page was audited. The selection is 20.5%
+  of the site, and 12,018 of it is the groups under the threshold of 8, kept whole: right on a
+  site built from templates, most of a deep hand-written tree. Bounding that tail is open
+  (§8). `pnpm --filter @goflag/cli measure:coverage <url>` reads the sitemaps and fetches no
+  page.
+- **0.2.19 and mcp-v0.1.1: JUnit, streamed sitemaps, CI recipes** (!290, !291, !293, release
+  !295, tag 2026-11-08) — `--junit <file>` (T-2): one test case per rule and page, failing when
+  the finding fails the run, skipped with the reason when it does not, and a first case,
+  `goflag › gate`, failing exactly when the run does. Sitemaps are read as a stream with
+  htmlparser2's `Parser`, and discovery's caps follow the protocol: 1,000,000 URLs and 50,000
+  children, where they were 5,000 and 50 (T-3). A million URLs in 20 children take 2 s and
+  352 MB of heap at the peak, against 11.1 s and 1,289 MB; the reports are identical on the 17
+  fixture sites. A GitHub Action, a GitLab CI template and a Vercel Deployment Check (P-3),
+  documented at `/docs/ci/recipes` and used by path from the public mirror at a tag, `v0.2.19`
+  the first; the Vercel check audits the production deployment before it is aliased, since
+  Deployment Checks hold production only. `@goflag/mcp` 0.1.1 is its first release by the
+  pipeline: `publish:mcp` publishes a tarball `pnpm pack` wrote, so `workspace:^` reaches npm
+  as a real range (!280).
+- **0.2.18 and @goflag/mcp 0.1.0: an agent can audit the site it is editing** (!277 to !279,
+  !281, release !282, tag 2026-11-04) — `--header "<name>: <value>"` (T-1), repeatable, sent on
+  the audited origin only, Chromium included, and across no redirect off it; the report keeps
+  the name, never the value. `--html <file>` (P-2), the report as one self-contained file: the
+  verdict and why, findings by rule with their sources, the diff against `--baseline`.
+  openfinanceguide's `seo:mr` keeps it as `goflag-report.html`, through the shared
+  `seo-goflag` template. `@goflag/mcp` (P-1), a local stdio server over `runAudit` with four
+  read-only tools — `audit_site`, `compare_to_baseline`, `explain_rule`, `list_rules` —
+  published by hand on 2026-11-04, as npm forces for a first version, and listed in the
+  official MCP registry as `io.github.tancredesimonin/goflag` since 2026-11-07. goflag.tech
+  gains `/docs/mcp` and `/docs/agents`, the block a coding agent reads before it commits a
+  metadata change (!281, !289).
 - **next-v0.4.1: the other host redirects to the canonical origin** (!272, release !273) —
   `canonicalHostRedirect(baseUrl)` returns the object `redirects()` takes in `next.config`: a
   308 from `www.<host>` to the apex, or from the apex to `www` when `baseUrl` is on `www`, with
@@ -175,9 +202,11 @@ Full detail in [packages/cli/CHANGELOG.md](packages/cli/CHANGELOG.md),
   bump no longer counts as a published surface change (`e9e06c7`).
 - **CI and hooks** — every job but the Kamal ones runs on the group's self-hosted runner
   (`4fe8f28`, !193, 2026-08-18); a commit carrying a credential is refused by `betterleaks` (`98d50f2`, !207,
-  2026-08-22); the Playwright image moves with the dependency (`97602a8`, !214, 2026-09-12).
-- **Public mirror** — `github.com/tancredesimonin/goflag` is public, push-mirrored by GitLab
-  from the protected branches. Issues are read on GitHub, with two issue templates; code goes
+  2026-08-22); the Playwright image moves with the dependency (`97602a8`, !214, 2026-09-12); a
+  merge request that changes only Markdown at the root or under `docs/` runs `trivy-deps` and
+  `audit` and nothing else, and its merge creates no pipeline (`bd20c60`, !284, 2026-11-04).
+- **Public mirror** — `github.com/tancredesimonin/goflag` is public, push-mirrored by GitLab:
+  `main` and the tags. Issues are read on GitHub, with two issue templates; code goes
   through a merge request on GitLab (`CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`,
   `.github/ISSUE_TEMPLATE/`, !167, 2026-08-16).
 - **0.2.12, next-v0.4.0, og-v0.1.0 and og-v0.2.0** (tags 2026-08-16) — `@goflag/og` extracted

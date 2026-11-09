@@ -1,5 +1,5 @@
 ---
-updated: 2026-11-03
+updated: 2026-11-08
 ---
 
 # Strategy — goflag
@@ -26,12 +26,12 @@ is treating the symptom.
 
 ## Who it serves
 
-| User                                       | What they get                                                                                                               |
-| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| A developer publishing a multilingual site | `npx @goflag/cli <url>`: a JSON report, an exit code, and a ratchet (`--baseline` + `--max-debt`) that brings the debt down |
-| The author's Next.js sites                 | the ground the rules are extracted from, and the first audience for the CI gate                                             |
-| `apps/website` (goflag.tech)               | first consumer of `@goflag/next`, and audited by the CLI it documents (`pnpm --filter @goflag/website seo`)                 |
-| An agent, or a CI                          | `goflag rules` and `goflag flags` export the catalogue and the option table: data, not a page to read                       |
+| User                                       | What they get                                                                                                                                                                  |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| A developer publishing a multilingual site | `npx @goflag/cli <url>`: a JSON report, an exit code, and a ratchet (`--baseline` + `--max-debt`) that brings the debt down                                                    |
+| The author's Next.js sites                 | the ground the rules are extracted from, and the first audience for the CI gate                                                                                                |
+| `apps/website` (goflag.tech)               | first consumer of `@goflag/next`, and audited by the CLI it documents (`pnpm --filter @goflag/website seo`)                                                                    |
+| An agent, or a CI                          | `@goflag/mcp` audits the site an agent is editing, `localhost` included; `goflag rules` and `goflag flags` export the catalogue and the option table: data, not a page to read |
 
 ## Goals
 
@@ -80,8 +80,9 @@ unstable.
 
 ## What is still open
 
-- Whether `apps/checks` keeps running the published CLI as a subprocess, or a shared package is
-  extracted for it (`docs/integrations-plan.md` D5, I3).
+- If the hosted checks come back (P-4, parked on 2026-11-08): whether `apps/checks` runs the
+  published CLI as a subprocess, as its branch does, or a shared package is extracted for it
+  (`docs/integrations-plan.md` D5, I3).
 - Extract the spec into `@goflag/spec`, or leave it in the CLI: settled when the library's
   tests import it.
 - The shape of a multilingual `llms.txt` is not settled anywhere public, and the space is

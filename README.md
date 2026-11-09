@@ -67,7 +67,7 @@ fine one.
 
 ## Where it runs
 
-Three packages ship to npm from a tag, published by GitLab CI over OIDC with no stored credential: `@goflag/cli` (`v*`), `@goflag/next` (`next-v*`) and `@goflag/og` (`og-v*`). The documentation site `apps/website` runs at [goflag.tech](https://goflag.tech), with `develop.goflag.tech` alongside it, both deployed with Kamal onto the shared OVH host described in the `infrastructure` repository.
+Four packages ship to npm from a tag, published by GitLab CI over OIDC with no stored credential: `@goflag/cli` (`v*`), `@goflag/next` (`next-v*`), `@goflag/og` (`og-v*`) and `@goflag/mcp` (`mcp-v*`). The MCP server's entry in the official MCP registry is published from the public GitHub mirror, by GitHub Actions over OIDC, when its tag reaches it. The documentation site `apps/website` runs at [goflag.tech](https://goflag.tech), with `develop.goflag.tech` alongside it, both deployed with Kamal onto the shared OVH host described in the `infrastructure` repository.
 
 ## Your first audit
 
@@ -156,8 +156,8 @@ npx @goflag/cli rules > rules.json
 ```
 
 `rules` answers a question about goflag rather than about a site: no URL, no
-crawl, no network. It ships sixty-five rules — twenty-five page rules,
-thirty-five site rules and five prose rules — and every entry carries its
+crawl, no network. It ships sixty-nine rules — twenty-five page rules,
+thirty-nine site rules and five prose rules — and every entry carries its
 scope, severity and summary. All but one also carry a rigor, the documents they
 cite and, where a remedy is a line of code, a fix snippet. The exception is
 `hreflang.sitemap-mismatch`, which emits `rigor: null` with an empty `sources`
@@ -580,6 +580,8 @@ injects — the real base URL, whatever the proxy serves for `robots.txt`,
 redirects. A canonical broken by a misconfigured environment variable is
 invisible in a local build.
 
+Ready-made jobs — a GitHub Action, a GitLab CI template and a Vercel Deployment Check, each keeping the HTML report beside the JSON — are documented at [goflag.tech/docs/ci/recipes](https://goflag.tech/docs/ci/recipes).
+
 Three rules, whichever you use:
 
 - **Pin the version.** A floating one turns someone else's release into a red
@@ -716,7 +718,9 @@ console.log(report.summary);
 packages/cli/      @goflag/cli, the CLI (installs the `goflag` command)
 packages/next/     @goflag/next, the Next.js library (see below)
 packages/og/       @goflag/og, the share cards and the favicon container
+packages/mcp/      @goflag/mcp, the CLI's engine served to a coding agent over MCP
 apps/website/      goflag.tech, the landing page and the documentation
+integrations/      the GitHub Action and the GitLab CI template, used by path at a tag
 tools/name-holder/ the bare `goflag` name on npm, a signpost to @goflag/cli
 ```
 
@@ -771,6 +775,20 @@ renderer and a card can be unit-tested with no framework build. It also packs
 the `favicon.ico` **no Next convention emits**, guarded so that a generated file
 living in git is not dirtied by every commit. API reference in
 [`packages/og/README.md`](https://github.com/tancredesimonin/goflag/blob/main/packages/og/README.md).
+
+## In the agent: `@goflag/mcp`
+
+[`@goflag/mcp`](https://github.com/tancredesimonin/goflag/tree/main/packages/mcp) serves this
+engine to a coding agent over MCP. The agent audits the site it is editing — a dev server on
+`localhost`, a protected preview — and reads each rule with the documents behind it. It runs
+locally, over stdio, and its four tools are read-only.
+
+```sh
+claude mcp add goflag -- npx -y @goflag/mcp
+```
+
+Other clients, the tools, and a protected preview's configuration:
+[goflag.tech/docs/mcp](https://goflag.tech/docs/mcp).
 
 ## Develop locally
 
