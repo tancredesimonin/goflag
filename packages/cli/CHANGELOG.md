@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://www.conventionalcommits.org/) for commit guidelines.
 
+## [0.2.21](https://github.com/tancredesimonin/goflag/compare/v0.2.20...v0.2.21) (2026-11-17)
+
+
+### Bug Fixes
+
+* **deps:** update dependencies ([0fc6ad2](https://github.com/tancredesimonin/goflag/commit/0fc6ad2db0c502e56eff2c9e424d13db8c8aab79))
+
 ## [0.2.20](https://github.com/tancredesimonin/goflag/compare/v0.2.19...v0.2.20) (2026-11-08)
 
 
