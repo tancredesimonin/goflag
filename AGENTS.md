@@ -107,6 +107,11 @@ The pnpm version is written once, in `packageManager`. Never add a
   `chromium.executablePath()` points at a browser build that is not in the image. Renovate
   moves both in one merge request, through a custom manager in `renovate.json`; a bump by
   hand has to move both too.
+- A merge request that changes only Markdown at the root or under `docs/` runs `trivy-deps` and
+  `audit` and nothing else, and its merge creates no pipeline on `develop` or `main`
+  (`DOCS_ONLY` in `workflow:rules`). The root `README.md` is not documentation there: tests read
+  it. When the tip of `develop` is such a merge, `release:prepare` needs a pipeline run by hand
+  on `develop`.
 - `pnpm-workspace.yaml` sets `minimumReleaseAge: 4320` — a dependency published in the last
   three days does not resolve at all, and no lockfile is written.
 - `apps/website` refuses to build when `CI` or `APP_ENV=production` is set without
