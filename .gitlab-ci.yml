@@ -369,8 +369,12 @@ test:integration:
   # From 1.65.0 the image ships Node 26, and Node 25 stopped bundling
   # corepack: the anchor's `corepack enable` died with exit 127 (!303). npm is
   # still there, so corepack comes from it, pinned, and the anchor's two lines
-  # follow unchanged. Renovate does not read this pin; move it by hand.
+  # follow unchanged. The image installs yarn globally, and corepack ships a
+  # `yarn` bin of its own: npm refuses to overwrite `/usr/bin/yarn` (EEXIST),
+  # so yarn, which nothing here uses, goes first. Renovate does not read this
+  # pin; move it by hand.
   before_script:
+    - npm uninstall --global yarn
     - npm install --global corepack@0.36.0
     - corepack enable
     - pnpm install --frozen-lockfile
