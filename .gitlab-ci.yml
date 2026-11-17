@@ -366,6 +366,14 @@ test:integration:
   # browser tests.
   image: mcr.microsoft.com/playwright:v1.65.0-noble
   <<: [*pnpm, *cli_changes]
+  # From 1.65.0 the image ships Node 26, and Node 25 stopped bundling
+  # corepack: the anchor's `corepack enable` died with exit 127 (!303). npm is
+  # still there, so corepack comes from it, pinned, and the anchor's two lines
+  # follow unchanged. Renovate does not read this pin; move it by hand.
+  before_script:
+    - npm install --global corepack@0.36.0
+    - corepack enable
+    - pnpm install --frozen-lockfile
   script:
     - pnpm test:integration
 
