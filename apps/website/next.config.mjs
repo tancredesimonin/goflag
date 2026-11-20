@@ -2,6 +2,8 @@ import { withContentCollections } from "@content-collections/next";
 import createNextIntlPlugin from "next-intl/plugin";
 import { withPlausibleProxy } from "next-plausible";
 
+import { permanentRedirects } from "./src/lib/seo/redirects.mjs";
+
 const rawFrontendUrl = process.env.NEXT_PUBLIC_WEBSITE_FRONTEND_URL?.trim() ?? "";
 const requirePublicSiteUrl = process.env.APP_ENV === "production" || process.env.CI === "true";
 const frontendUrl = rawFrontendUrl || (requirePublicSiteUrl ? "" : "http://localhost:3004");
@@ -19,6 +21,7 @@ const withNextIntlConfig = createNextIntlPlugin("./src/i18n/request.ts");
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: "standalone",
+  redirects: async () => permanentRedirects(frontendUrl),
   headers: async () => [
     {
       source: "/:path*",

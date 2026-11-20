@@ -137,6 +137,9 @@ The pnpm version is written once, in `packageManager`. Never add a
   trusted publisher attaches to a package that already exists — `docs/publishing.md`.
 - `kamal deploy` to production from a workstation, and `kamal proxy reboot` as part of a
   deploy — that proxy serves 80/443 for every app on the shared host.
+- Removing `www.goflag.tech` from `proxy.hosts` because it only redirects: the 308 to the apex
+  is served by Next (`apps/website/src/lib/seo/redirects.mjs`), and kamal-proxy neither routes a
+  host nor gets its certificate unless it is listed.
 - Reading or committing `.kamal/secrets-common`, or any `.env*`.
 
 ## Conventions
