@@ -25,6 +25,19 @@ packages:
 # the toolchain that builds `dist`, and `dist` is what every consumer installs.
 minimumReleaseAge: 4320
 
+# One exact version let through inside that window: the fix for GHSA-ghv9-86vm-4v8m
+# (critical), a command injection when cross-spawn runs a batch file on Windows. 7.1.0 came
+# out on 2026-11-28 at 18:48 UTC and 7.1.2 on the 29th at 03:57 UTC, the last of three
+# releases in nine hours; the advisory fails `audit` and `trivy-deps` from 2026-12-01. The
+# path is `@goflag/mcp` → `@modelcontextprotocol/sdk` → `cross-spawn`, which the SDK uses in
+# its stdio client alone, to start a server: `@goflag/mcp` is a server and imports only the
+# server transport, so nothing here calls it. A consumer resolves cross-spawn from the SDK's
+# own range, ^7.0.5, which 7.1.2 satisfies. An exact version, not a name: the next release
+# waits its three days like any other. The entry does nothing once the window has passed
+# (2026-12-02, 04:00 UTC) and comes out with the next dependency change.
+minimumReleaseAgeExclude:
+  - cross-spawn@7.1.2
+
 # Install-time build scripts, denied. pnpm 9 ran every postinstall it found, so unlike the
 # sibling repos this is a real change rather than a restatement of what pnpm already did.
 # Both are dev-only and neither needs its script here: esbuild resolves its native binary
