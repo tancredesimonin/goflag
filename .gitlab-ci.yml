@@ -50,7 +50,7 @@ default:
   # Everything that writes opts back out below: the deploy template, the three
   # publish jobs, `release:prepare` and `tag`.
   interruptible: true
-  image: node:24.22.2@sha256:8fa96264f302f58bbb13aa7339c541547b56975766ce956c875da149452a3e40
+  image: node:24.22.3@sha256:49f7adaf9f1574bc45c20ea317139b39a59d7e758d0e93745e112fd85cb42623
 
   # Sends this project's jobs to the group's self-hosted runner, a VPS-3 in
   # GRA. goflag is 56 % of the group's compute minutes — 11 003 of the 19 616
@@ -364,7 +364,7 @@ test:integration:
   # what the runner pulls. If they drift anyway, `inspect-spa.test.ts` fails
   # this job with "Chromium is missing in CI" instead of skipping the
   # browser tests.
-  image: mcr.microsoft.com/playwright:v1.65.0-noble
+  image: mcr.microsoft.com/playwright:v1.65.2-noble
   <<: [*pnpm, *cli_changes]
   # From 1.65.0 the image ships Node 26, and Node 25 stopped bundling
   # corepack: the anchor's `corepack enable` died with exit 127 (!303). npm is
@@ -616,9 +616,9 @@ test:package:mcp:
   # auto-cancelling the pipeline at all — cancel during the checks, never once a
   # deploy is underway. A Kamal deploy killed halfway leaves a partial rollout.
   interruptible: false
-  image: docker:29.9.2@sha256:9e79b879b177fbd72c34376a3dd3d91747da5db49e1f560f76aea59561471977
+  image: docker:29.10.1@sha256:788c403e819858c41171119a6fa32ac79431d3ea5b50596a9712a5a7db5a1679
   services:
-    - docker:29.9.2-dind@sha256:9e79b879b177fbd72c34376a3dd3d91747da5db49e1f560f76aea59561471977
+    - docker:29.10.1-dind@sha256:788c403e819858c41171119a6fa32ac79431d3ea5b50596a9712a5a7db5a1679
   # Nothing from an earlier stage is unpacked into the Docker build context.
   # This was written against an `install` job that published `node_modules` as
   # an artifact and is gone; what it keeps out today is the scheduled scan's
